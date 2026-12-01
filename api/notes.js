@@ -8,8 +8,16 @@ const READS = "lucas:reads";   // hash: "dia:autor" -> "1"
 const KINDS = ["obs", "idea", "preg", "pens"];
 const MAX_NOTES = 5000;
 
-const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+// Accept any prefix Vercel's Upstash integration may use (KV_, STORAGE_, UPSTASH_REDIS_, ...).
+function findEnv(suffix) {
+  const keys = Object.keys(process.env).filter((k) => k.endsWith(suffix) && !k.includes("READ_ONLY"));
+  const pref = ["KV" + suffix, "UPSTASH_REDIS" + suffix, "STORAGE" + suffix];
+  keys.sort((a, b) => (pref.indexOf(a) + 1 || 99) - (pref.indexOf(b) + 1 || 99));
+  return keys.length ? [process.env[keys[0]], keys[0].slice(0, -suffix.length)] : [undefined, ""];
+}
+let [URL_, prefixA] = findEnv("_REST_API_URL");
+let [TOKEN] = prefixA ? [process.env[prefixA + "_REST_API_TOKEN"]] : findEnv("_REST_API_TOKEN");
+if (!URL_ && process.env.UPSTASH_REDIS_REST_URL) { URL_ = process.env.UPSTASH_REDIS_REST_URL; TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN; }
 
 async function redis(path, body) {
   const r = await fetch(URL_ + path, {
