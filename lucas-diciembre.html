@@ -161,6 +161,7 @@ textarea:focus { border-color: var(--ink); outline: none; }
 /* Feed */
 .tabs { display: flex; gap: .3rem; margin-top: 1.4rem; border-bottom: 1px solid var(--line); }
 .tabs button { border: 0; background: transparent; padding: .55rem .4rem; margin-right: .6rem; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 2.5px solid transparent; margin-bottom: -1px; }
+.feed-h { font-size: 1.05rem; font-weight: 700; padding-bottom: .55rem; border-bottom: 2.5px solid var(--coral); margin-bottom: -1px; }
 .tabs button[aria-selected="true"] { color: var(--ink); border-color: var(--coral); }
 .feed { display: flex; flex-direction: column; gap: .7rem; margin-top: .9rem; }
 .note { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: .65rem; padding: .8rem .9rem; border-radius: 16px; background: var(--bg); border: 1px solid var(--line); }
@@ -230,24 +231,18 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
         <label for="noteText" class="hint" style="display:block;margin:0 0 .3rem">Escribe una observación, idea, pregunta o lo que estés pensando</label>
         <textarea id="noteText" maxlength="2000" placeholder="Me llamó la atención que…"></textarea>
         <div class="row">
-          <div class="seg" role="group" aria-label="Quién puede verla">
-            <button type="button" id="visGroup" aria-pressed="true">👥 Compartir con el grupo</button>
-            <button type="button" id="visMe" aria-pressed="false">🔒 Solo para mí</button>
-          </div>
+          <span class="hint" style="margin:0">👥 Lo que publiques lo verá todo el grupo</span>
           <button class="btn primary" type="button" id="postBtn">Publicar</button>
         </div>
-        <div class="hint" id="composeHint">Tus notas compartidas solo las puedes editar o borrar tú. Todos en el grupo pueden leerlas.</div>
+        <div class="hint" id="composeHint">Solo tú puedes borrar tus notas.</div>
       </div>
 
-      <div class="tabs" role="tablist">
-        <button role="tab" id="tabGroup" aria-selected="true">Del grupo <span id="cGroup">(0)</span></button>
-        <button role="tab" id="tabMine" aria-selected="false">🔒 Mis notas privadas <span id="cMine">(0)</span></button>
-      </div>
+      <div class="tabs"><h3 class="feed-h">Lo que comparte el grupo <span id="cGroup">(0)</span></h3></div>
       <div class="feed" id="feed"></div>
     </section>
   </div>
 </main>
-<footer class="wrap">Las notas compartidas las ve todo el grupo. Las notas “solo para mí” se guardan en tu espacio privado y nadie más puede leerlas.</footer>
+<footer class="wrap">Todas las notas que se publican aquí las puede ver todo el grupo. Cada persona puede borrar las suyas.</footer>
 
 <script>
 (function () {
@@ -303,14 +298,10 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
   const state = {
     sel: todayDay || 1,
     kind: "obs",
-    vis: "group",
-    tab: "group",
     db: null, user: null, me: null, myId: null,
     canWrite: true,
     loaded: false,
     sharedDocs: {},   // uid -> {entries, read}
-    privateEntries: [],
-    privLoaded: false,
     names: {},
   };
 
@@ -448,12 +439,8 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
     const tok = ++feedToken;
     const d = state.sel;
     const shared = allShared().filter((e) => e.day === d).sort((a, b) => (b.at || 0) - (a.at || 0));
-    const priv = state.privateEntries.filter((e) => e && e.day === d && typeof e.text === "string").sort((a, b) => (b.at || 0) - (a.at || 0));
     $("cGroup").textContent = "(" + shared.length + ")";
-    $("cMine").textContent = "(" + priv.length + ")";
-    $("tabGroup").setAttribute("aria-selected", String(state.tab === "group"));
-    $("tabMine").setAttribute("aria-selected", String(state.tab === "mine"));
-    const list = state.tab === "group" ? shared : priv;
+    const list = shared;
     let profiles = {};
     if (state.user && list.length) {
       const ids = [...new Set(list.map((e) => e.uid || state.myId).filter(Boolean))];
@@ -463,9 +450,7 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
     const feed = $("feed"); feed.textContent = "";
     if (!state.loaded && state.db) { feed.appendChild(el("div", { class: "empty", text: "Cargando las notas del grupo…" })); return; }
     if (!list.length) {
-      feed.appendChild(el("div", { class: "empty", text: state.tab === "group"
-        ? "Todavía nadie ha compartido nada sobre Lucas " + d + ". ¡Sé la primera persona en escribir!"
-        : "Aquí verás las notas que guardes como “Solo para mí”. Nadie más puede verlas." }));
+      feed.appendChild(el("div", { class: "empty", text: "Todavía nadie ha compartido nada sobre Lucas " + d + ". ¡Sé la primera persona en escribir!" }));
       return;
     }
     const isOwner = state.me && state.me.isOwner;
@@ -474,13 +459,13 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
       const p = profiles[uid] || {};
       const mine = uid === state.myId;
       const k = KINDS[e.kind] || KINDS.obs;
-      const canDel = state.tab === "mine" || mine || isOwner;
+      const canDel = mine || isOwner;
       let del = null;
       if (canDel) {
         del = el("button", { class: "del", type: "button", text: "Borrar" });
         del.addEventListener("click", () => {
           if (!del.classList.contains("confirm")) { del.classList.add("confirm"); del.textContent = "¿Seguro? Toca otra vez"; setTimeout(() => { del.classList.remove("confirm"); del.textContent = "Borrar"; }, 3500); return; }
-          removeEntry(e, state.tab === "mine" ? "private" : "shared", uid);
+          removeEntry(e, uid);
         });
       }
       feed.appendChild(el("article", { class: "note" }, [
@@ -489,7 +474,6 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
           el("div", { class: "meta" }, [
             el("span", { class: "who", text: mine ? "Tú" : (p.name || "Alguien del grupo") }),
             el("span", { class: "tag " + k[1], text: k[0] }),
-            state.tab === "mine" ? el("span", { class: "lock", text: "🔒 Privada" }) : null,
             el("span", { class: "when", text: e.at ? fmtTime.format(new Date(e.at)) : "" }),
             del
           ]),
@@ -517,26 +501,12 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
   window.addEventListener("hashchange", () => { const n = dayFromHash(); if (n && n !== state.sel) select(n, false); });
 
   // ---------- Composer ----------
-  function setVis(v) {
-    state.vis = v;
-    $("visGroup").setAttribute("aria-pressed", String(v === "group"));
-    $("visMe").setAttribute("aria-pressed", String(v === "me"));
-    $("postBtn").textContent = v === "group" ? "Publicar" : "Guardar en privado";
-    if (state.canWrite && state.db) $("composeHint").textContent = v === "group"
-      ? "Todos en el grupo podrán leerla. Solo tú puedes borrarla."
-      : "Se guarda en tu espacio privado. Nadie más, ni el organizador, puede verla.";
-  }
-  $("visGroup").addEventListener("click", () => setVis("group"));
-  $("visMe").addEventListener("click", () => setVis("me"));
-  $("tabGroup").addEventListener("click", () => { state.tab = "group"; renderFeed(); });
-  $("tabMine").addEventListener("click", () => { state.tab = "mine"; renderFeed(); });
 
   // one write at a time per document
   const queues = {};
   function enqueue(key, fn) { const q = (queues[key] || Promise.resolve()).then(fn, fn); queues[key] = q.catch(() => {}); return q; }
 
   function sharedRef(uid) { return state.db.doc("notes/" + uid); }
-  function privRef() { return state.db.collection("data/users/" + state.myId).doc("journal"); }
   function cloneShared(uid) {
     const d = state.sharedDocs[uid] || {};
     return { entries: Array.isArray(d.entries) ? d.entries.slice() : [], read: Array.isArray(d.read) ? d.read.slice() : [] };
@@ -556,30 +526,19 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
     const text = ta.value.trim();
     if (!text) { ta.focus(); return; }
     if (!state.db || !state.myId || !state.loaded) return;
-    if (state.vis === "me" && !state.privLoaded) return;
     const entry = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), day: state.sel, kind: state.kind, text: text.slice(0, 2000), at: Date.now() };
     const btn = $("postBtn"); btn.disabled = true;
     try {
-      if (state.vis === "group") {
-        await enqueue("shared", () => { const body = cloneShared(state.myId); body.entries.push(entry); return sharedRef(state.myId).set(body); });
-        state.tab = "group";
-      } else {
-        await enqueue("priv", () => { const list = state.privateEntries.slice(); list.push(entry); return privRef().set({ entries: list }); });
-        state.tab = "mine";
-      }
+      await enqueue("shared", () => { const body = cloneShared(state.myId); body.entries.push(entry); return sharedRef(state.myId).set(body); });
       ta.value = ""; banner("");
       renderFeed();
     } catch (e) { showError(e); }
     finally { btn.disabled = false; }
   });
 
-  async function removeEntry(e, where, uid) {
+  async function removeEntry(e, uid) {
     try {
-      if (where === "private") {
-        await enqueue("priv", () => privRef().set({ entries: state.privateEntries.filter((x) => x.id !== e.id) }));
-      } else {
-        await enqueue(uid === state.myId ? "shared" : "shared:" + uid, () => { const body = cloneShared(uid); body.entries = body.entries.filter((x) => x.id !== e.id); return sharedRef(uid).set(body); });
-      }
+      await enqueue(uid === state.myId ? "shared" : "shared:" + uid, () => { const body = cloneShared(uid); body.entries = body.entries.filter((x) => x.id !== e.id); return sharedRef(uid).set(body); });
     } catch (err) { showError(err); }
   }
 
@@ -602,7 +561,7 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
   }
 
   // ---------- Boot ----------
-  renderKinds(); setVis("group"); renderStats(); renderGrid(); renderPanel();
+  renderKinds(); renderStats(); renderGrid(); renderPanel();
 
   (async function boot() {
     const claude = window.claude;
@@ -626,14 +585,6 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
       renderStats(); renderGrid(); renderPanel(); renderPeople();
     }, (err) => { clearTimeout(timer); state.loaded = true; banner(err && err.code === "revoked" ? "Ya no tienes acceso a las notas de este estudio." : "No se pudieron cargar las notas del grupo. Recarga la página más tarde."); renderPanel(); });
 
-    if (state.myId) {
-      privRef().onSnapshot((snap) => {
-        const data = snap.exists ? (snap.data() || {}) : {};
-        state.privateEntries = Array.isArray(data.entries) ? data.entries : [];
-        state.privLoaded = true;
-        renderFeed();
-      }, () => {});
-    }
   })();
 })();
 </script>
