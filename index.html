@@ -320,8 +320,7 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
     ["La cruz", "Jesús ante Pilato y Herodes, la crucifixión y la sepultura.", [["23:34","Padre, perdónalos"],["23:43","Hoy estarás conmigo en el paraíso"]], "¿Qué te dice el perdón de Jesús en la cruz?"],
     ["¡Ha resucitado!", "La tumba vacía, el camino a Emaús y la ascensión.", [["24:6","No está aquí, sino que ha resucitado"],["24:32","¿No ardía nuestro corazón?"]], "¿Cuándo has sentido arder tu corazón al leer la Palabra?"]
   ];
-  // Pega aquí la URL de la aplicación web de Apps Script (termina en /exec)
-  const API_URL = "";
+  const API_URL = "/api/notes";
   const YEAR = 2026;
   const KINDS = { obs: ["Observación", "k-obs"], idea: ["Idea", "k-idea"], preg: ["Pregunta", "k-preg"], pens: ["Pensamiento", "k-pens"] };
   const fmtLong = new Intl.DateTimeFormat("es", { weekday: "long", day: "numeric", month: "long" });
@@ -591,7 +590,7 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
 
   // ---------- Composer ----------
 
-  // ---------- Backend (Google Sheets + Apps Script) ----------
+  // ---------- Backend (Vercel function + Upstash Redis) ----------
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (_) { return null; } }
   function newSecret() { const a = new Uint8Array(16); crypto.getRandomValues(a); return Array.from(a, (b) => b.toString(16).padStart(2, "0")).join(""); }
   let secret = store("lucas.secret");
@@ -621,18 +620,19 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
   async function load() {
     if (!API_URL || busy) return;
     try { const r = await fetch(API_URL, { cache: "no-store" }); apply(await r.json()); banner(""); }
-    catch (_) { if (!state.loaded) banner("No se pudieron cargar las notas. Revisa tu conexión; reintentamos solos."); }
+    catch (e) { if (!state.loaded) banner(e && e.code === "nodb" ? "La base de datos de notas todavía no está conectada. Avísale al organizador." : "No se pudieron cargar las notas. Revisa tu conexión; reintentamos solos."); }
   }
   async function api(body) {
     busy++;
     try {
-      const r = await fetch(API_URL, { method: "POST", body: JSON.stringify(Object.assign({ secret }, body)) });
+      const r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ secret }, body)) });
       apply(await r.json()); banner("");
     } finally { busy--; }
   }
 
   function showError(e) {
     let msg = "No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.";
+    if (e && e.code === "full") msg = "Se llenó el espacio de notas. Avísale al organizador.";
     if (e && e.code === "auth") msg = "Solo puedes cambiar tus propias notas (desde el mismo celular o navegador donde las escribiste).";
     banner(msg);
   }
@@ -671,7 +671,7 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
   renderKinds(); renderStats(); renderGrid(); renderPanel();
 
   (async function boot() {
-    if (!API_URL) { setReadOnly("La página todavía no está conectada a la hoja de cálculo."); banner("Falta conectar la hoja de cálculo del grupo (API_URL)."); renderPanel(); return; }
+    if (!API_URL) { setReadOnly("La página todavía no está conectada a la base de datos."); banner("Falta conectar la base de datos de notas."); renderPanel(); return; }
     try { state.myId = await uidOf(secret); } catch (_) { setReadOnly("Tu navegador no permite publicar notas. Prueba con Chrome o Safari actualizados."); }
     state.db = true;
     await load();
