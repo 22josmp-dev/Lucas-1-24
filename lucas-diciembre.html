@@ -158,23 +158,35 @@ textarea:focus { border-color: var(--ink); outline: none; }
 .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 .hint { font-size: 12px; color: var(--muted); margin-top: .4rem; }
 
-/* Feed */
-.tabs { display: flex; gap: .3rem; margin-top: 1.4rem; border-bottom: 1px solid var(--line); }
-.tabs button { border: 0; background: transparent; padding: .55rem .4rem; margin-right: .6rem; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 2.5px solid transparent; margin-bottom: -1px; }
-.feed-h { font-size: 1.05rem; font-weight: 700; padding-bottom: .55rem; border-bottom: 2.5px solid var(--coral); margin-bottom: -1px; }
-.tabs button[aria-selected="true"] { color: var(--ink); border-color: var(--coral); }
-.feed { display: flex; flex-direction: column; gap: .7rem; margin-top: .9rem; }
-.note { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: .65rem; padding: .8rem .9rem; border-radius: 16px; background: var(--bg); border: 1px solid var(--line); }
-.note img { width: 34px; height: 34px; border-radius: 50%; }
-.note .meta { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; font-size: 13px; }
-.note .who { font-weight: 700; }
-.note .when { color: var(--muted); font-size: 12px; }
+/* Feed: a wall of note cards, tinted by kind */
+.tabs { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; flex-wrap: wrap; margin-top: 1.6rem; }
+.feed-h { font-size: 1.15rem; font-weight: 700; }
+.feed-h span { color: var(--muted); font-weight: 500; }
+.filters { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .7rem; }
+.filter { border: 1.5px solid var(--line); background: transparent; border-radius: 999px; padding: .25rem .7rem; font-size: 12.5px; font-weight: 600; cursor: pointer; color: var(--muted); font-variant-numeric: tabular-nums; }
+.filter[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.filter:disabled { opacity: .45; cursor: default; }
+.feed { columns: 2 250px; column-gap: .8rem; margin-top: .9rem; }
+.note { break-inside: avoid; margin: 0 0 .8rem; background: var(--k); border-radius: 20px; padding: .9rem 1rem .8rem; display: flex; flex-direction: column; gap: .55rem; border: 1.5px solid transparent; }
+.note.mine { border-color: var(--ink); border-style: dashed; }
+.note .top { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.note .kindlbl { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.note .when { color: var(--muted); font-size: 11.5px; }
+.note .txt { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15.5px; line-height: 1.55; }
+.note .txt.clamp { display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden; }
+.more { align-self: flex-start; border: 0; background: transparent; padding: 0; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; color: var(--ink); }
+.note .by { display: flex; align-items: center; gap: .45rem; padding-top: .55rem; border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); font-size: 13px; min-width: 0; }
+.note .by img { width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0; }
+.note .who { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note .edited { color: var(--muted); font-size: 11.5px; }
+.acts { margin-left: auto; display: flex; gap: .25rem; flex-shrink: 0; }
+.act { border: 0; background: color-mix(in srgb, var(--surface) 65%, transparent); color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer; padding: .22rem .55rem; border-radius: 999px; }
+.act:hover { background: var(--surface); }
+.act.danger.confirm { color: var(--on-accent); background: var(--coral); }
+.note textarea { min-height: 90px; background: var(--surface); }
+.edit-row { display: flex; gap: .4rem; justify-content: flex-end; }
 .tag { font-size: 11px; font-weight: 700; padding: .08rem .5rem; border-radius: 999px; color: var(--ink); }
-.note .txt { margin: .25rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-.del { margin-left: auto; border: 0; background: transparent; color: var(--muted); font-size: 12px; cursor: pointer; padding: .1rem .3rem; border-radius: 6px; }
-.del:hover { color: var(--coral); }
-.del.confirm { color: var(--on-accent); background: var(--coral); }
-.empty { text-align: center; padding: 1.4rem 1rem; color: var(--muted); border: 1.5px dashed var(--line); border-radius: 16px; font-size: 14px; }
+.empty { column-span: all; text-align: center; padding: 1.4rem 1rem; color: var(--muted); border: 1.5px dashed var(--line); border-radius: 16px; font-size: 14px; }
 .lock { display: inline-flex; align-items: center; gap: .3rem; font-size: 11px; font-weight: 700; color: var(--muted); }
 
 footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
@@ -234,10 +246,11 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
           <span class="hint" style="margin:0">👥 Lo que publiques lo verá todo el grupo</span>
           <button class="btn primary" type="button" id="postBtn">Publicar</button>
         </div>
-        <div class="hint" id="composeHint">Solo tú puedes borrar tus notas.</div>
+        <div class="hint" id="composeHint">Puedes editar o borrar tus notas cuando quieras.</div>
       </div>
 
       <div class="tabs"><h3 class="feed-h">Lo que comparte el grupo <span id="cGroup">(0)</span></h3></div>
+      <div class="filters" id="filters" role="group" aria-label="Filtrar por tipo"></div>
       <div class="feed" id="feed"></div>
     </section>
   </div>
@@ -429,21 +442,36 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
   function renderKinds() {
     const box = $("kinds"); box.textContent = "";
     Object.keys(KINDS).forEach((k) => box.appendChild(el("button", {
-      type: "button", class: "kind " + KINDS[k][1], "aria-pressed": String(state.kind === k), text: KINDS[k][0],
+      type: "button", class: "kind " + KINDS[k][1], "aria-pressed": String(state.kind === k), text: ({obs:"👀 ",idea:"💡 ",preg:"❓ ",pens:"💭 "})[k] + KINDS[k][0],
       onclick: () => { state.kind = k; renderKinds(); }
     })));
   }
 
+  const ICONS = { obs: "👀", idea: "💡", preg: "❓", pens: "💭" };
+  state.filter = "all"; state.editing = null; state.editDraft = ""; state.expanded = new Set();
   let feedToken = 0;
+  function renderFilters(dayList) {
+    const box = $("filters"); box.textContent = "";
+    const counts = {}; dayList.forEach((e) => { counts[e.kind] = (counts[e.kind] || 0) + 1; });
+    const opts = [["all", "Todas", dayList.length]].concat(Object.keys(KINDS).map((k) => [k, ICONS[k] + " " + KINDS[k][0], counts[k] || 0]));
+    if (state.filter !== "all" && !counts[state.filter]) state.filter = "all";
+    opts.forEach(([k, label, n]) => box.appendChild(el("button", {
+      type: "button", class: "filter", "aria-pressed": String(state.filter === k), text: label + " · " + n,
+      ...(n || k === "all" ? {} : { disabled: "" }),
+      onclick: () => { state.filter = k; renderFeed(); }
+    })));
+    box.hidden = dayList.length < 2;
+  }
   async function renderFeed() {
     const tok = ++feedToken;
     const d = state.sel;
-    const shared = allShared().filter((e) => e.day === d).sort((a, b) => (b.at || 0) - (a.at || 0));
-    $("cGroup").textContent = "(" + shared.length + ")";
-    const list = shared;
+    const dayList = allShared().filter((e) => e.day === d).sort((a, b) => (b.at || 0) - (a.at || 0));
+    $("cGroup").textContent = dayList.length ? "· " + dayList.length + (dayList.length === 1 ? " nota" : " notas") : "";
+    renderFilters(dayList);
+    const list = state.filter === "all" ? dayList : dayList.filter((e) => e.kind === state.filter);
     let profiles = {};
     if (state.user && list.length) {
-      const ids = [...new Set(list.map((e) => e.uid || state.myId).filter(Boolean))];
+      const ids = [...new Set(list.map((e) => e.uid).filter(Boolean))];
       try { profiles = await state.user.profiles(ids); } catch (_) {}
     }
     if (tok !== feedToken) return;
@@ -455,29 +483,55 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
     }
     const isOwner = state.me && state.me.isOwner;
     list.forEach((e) => {
-      const uid = e.uid || state.myId;
+      const uid = e.uid;
       const p = profiles[uid] || {};
       const mine = uid === state.myId;
-      const k = KINDS[e.kind] || KINDS.obs;
-      const canDel = mine || isOwner;
-      let del = null;
-      if (canDel) {
-        del = el("button", { class: "del", type: "button", text: "Borrar" });
+      const k = KINDS[e.kind] ? e.kind : "obs";
+      const editing = mine && state.editing === e.id;
+      const acts = el("div", { class: "acts" });
+      if (mine && !editing) acts.appendChild(el("button", { class: "act", type: "button", text: "Editar",
+        onclick: () => { state.editing = e.id; state.editDraft = e.text; renderFeed(); } }));
+      if ((mine || isOwner) && !editing) {
+        const del = el("button", { class: "act danger", type: "button", text: "Borrar" });
         del.addEventListener("click", () => {
-          if (!del.classList.contains("confirm")) { del.classList.add("confirm"); del.textContent = "¿Seguro? Toca otra vez"; setTimeout(() => { del.classList.remove("confirm"); del.textContent = "Borrar"; }, 3500); return; }
-          removeEntry(e, uid);
+          if (!del.classList.contains("confirm")) { del.classList.add("confirm"); del.textContent = "¿Borrar? Toca otra vez"; setTimeout(() => { del.classList.remove("confirm"); del.textContent = "Borrar"; }, 3500); return; }
+          del.disabled = true; removeEntry(e, uid);
         });
+        acts.appendChild(del);
       }
-      feed.appendChild(el("article", { class: "note" }, [
-        el("img", { src: p.avatarUrl || (state.me && state.me.avatarUrl) || "", alt: "" }),
-        el("div", { style: "min-width:0" }, [
-          el("div", { class: "meta" }, [
-            el("span", { class: "who", text: mine ? "Tú" : (p.name || "Alguien del grupo") }),
-            el("span", { class: "tag " + k[1], text: k[0] }),
-            el("span", { class: "when", text: e.at ? fmtTime.format(new Date(e.at)) : "" }),
-            del
-          ]),
-          el("p", { class: "txt", text: e.text })
+      let body;
+      if (editing) {
+        const ta = el("textarea", { maxlength: "2000", "aria-label": "Editar nota" }); ta.value = state.editDraft;
+        ta.addEventListener("input", () => { state.editDraft = ta.value; });
+        const save = el("button", { class: "btn primary", type: "button", text: "Guardar", style: "padding:.4rem .9rem" });
+        save.addEventListener("click", async () => {
+          const t = ta.value.trim(); if (!t) { ta.focus(); return; }
+          save.disabled = true;
+          try { await editEntry(e, t.slice(0, 2000)); state.editing = null; renderFeed(); } catch (err) { save.disabled = false; showError(err); }
+        });
+        body = el("div", { style: "display:flex;flex-direction:column;gap:.45rem" }, [ta, el("div", { class: "edit-row" }, [
+          el("button", { class: "btn", type: "button", text: "Cancelar", style: "padding:.4rem .9rem", onclick: () => { state.editing = null; renderFeed(); } }), save])]);
+        setTimeout(() => ta.focus(), 0);
+      } else {
+        const open = state.expanded.has(e.id);
+        const txt = el("p", { class: "txt" + (open ? "" : " clamp"), text: e.text });
+        const more = el("button", { class: "more", type: "button", text: open ? "Ver menos" : "Ver más" });
+        more.hidden = !open;
+        more.addEventListener("click", () => { open ? state.expanded.delete(e.id) : state.expanded.add(e.id); renderFeed(); });
+        if (!open) requestAnimationFrame(() => { if (txt.scrollHeight > txt.clientHeight + 2) more.hidden = false; });
+        body = el("div", { style: "display:flex;flex-direction:column;gap:.35rem" }, [txt, more]);
+      }
+      feed.appendChild(el("article", { class: "note " + KINDS[k][1] + (mine ? " mine" : "") }, [
+        el("div", { class: "top" }, [
+          el("span", { class: "kindlbl", text: ICONS[k] + " " + KINDS[k][0] }),
+          el("span", { class: "when", text: e.at ? fmtTime.format(new Date(e.at)) : "" })
+        ]),
+        body,
+        el("div", { class: "by" }, [
+          el("img", { src: p.avatarUrl || "", alt: "" }),
+          el("span", { class: "who", text: mine ? "Tú" : (p.name || "Alguien del grupo") }),
+          e.edited ? el("span", { class: "edited", text: "· editada" }) : null,
+          acts
         ])
       ]));
     });
@@ -485,6 +539,7 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
 
   function select(d, scroll) {
     state.sel = d;
+    state.filter = "all"; state.editing = null;
     const hash = d ? "#dia-" + d : "";
     if (location.hash !== hash) history.replaceState(null, "", hash || (location.pathname + location.search));
     const tile = renderGrid(); renderPanel();
@@ -536,6 +591,13 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
     finally { btn.disabled = false; }
   });
 
+  async function editEntry(e, text) {
+    await enqueue("shared", () => {
+      const body = cloneShared(state.myId);
+      body.entries = body.entries.map((x) => x.id === e.id ? Object.assign({}, x, { text, edited: Date.now() }) : x);
+      return sharedRef(state.myId).set(body);
+    });
+  }
   async function removeEntry(e, uid) {
     try {
       await enqueue(uid === state.myId ? "shared" : "shared:" + uid, () => { const body = cloneShared(uid); body.entries = body.entries.filter((x) => x.id !== e.id); return sharedRef(uid).set(body); });
