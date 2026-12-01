@@ -272,7 +272,7 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
 
       <div class="composer">
         <h3>Tu nota de hoy</h3>
-        <div class="namebox"><label for="myName">Tu nombre</label><input id="myName" maxlength="40" autocomplete="name" placeholder="Escribe tu nombre para que el grupo sepa quién eres"></div>
+        <div class="namebox"><label for="myName">Tu nombre <span style="font-weight:400;color:var(--muted)">(opcional)</span></label><input id="myName" maxlength="40" autocomplete="name" placeholder="Si lo dejas vacío, saldrá como anónimo"></div>
         <div class="kinds" id="kinds" role="group" aria-label="Tipo de nota"></div>
         <label for="noteText" class="hint" style="display:block;margin:0 0 .3rem">Escribe una observación, idea, pregunta o lo que estés pensando</label>
         <textarea id="noteText" maxlength="2000" placeholder="Me llamó la atención que…"></textarea>
@@ -562,7 +562,7 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
         body,
         el("div", { class: "by" }, [
           avatar(uid, e.name),
-          el("span", { class: "who", text: mine ? "Tú" : (e.name || "Alguien del grupo") }),
+          el("span", { class: "who", text: mine ? "Tú" : (e.name && e.name !== "Anónimo" ? e.name : "Anónimo") }),
           e.edited ? el("span", { class: "edited", text: "· editada" }) : null,
           acts
         ])
@@ -641,9 +641,8 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
   $("postBtn").addEventListener("click", async () => {
     const ta = $("noteText");
     const text = ta.value.trim();
-    if (!myName()) { $("myName").focus(); banner("Escribe tu nombre antes de publicar."); return; }
     if (!text) { ta.focus(); return; }
-    if (!API_URL || !state.loaded) return;
+    if (!API_URL || !state.loaded) { banner("Todavía no hay conexión con la base de datos de notas. Avísale al organizador."); return; }
     store("lucas.name", myName());
     const btn = $("postBtn"); btn.disabled = true; btn.textContent = "Publicando…";
     try { await api({ action: "add", day: state.sel, kind: state.kind, text: text.slice(0, 2000), name: myName() }); ta.value = ""; }
