@@ -78,7 +78,8 @@ h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; }
 /* Main layout */
 main { padding-block: 1.5rem 3rem; }
 .layout { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 960px) { .layout { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; } .panel { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); max-height: calc(100vh - 32px); overflow: auto; } }
+.layout { max-width: 1040px; margin-inline: auto; }
+@media (min-width: 720px) { .grid { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; } }
 
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: .9rem; flex-wrap: wrap; }
 .section-head h2 { font-size: 1.35rem; font-weight: 700; }
@@ -109,12 +110,19 @@ main { padding-block: 1.5rem 3rem; }
 .tile.sel .date, .tile.sel .ttl, .tile.sel .num small { color: var(--on-accent); opacity: .9; }
 .tile.sel.today::after { background: var(--on-accent); color: var(--coral); }
 .tile.sel .chip-mini { background: rgba(255,255,255,.25); color: var(--on-accent); }
-@media (max-width: 520px) { .tile { min-height: 104px; padding: .55rem .55rem .5rem; } .tile .num { font-size: 1.8rem; } .tile .ttl { display: none; } .tile.today::after { top: 6px; right: 6px; font-size: 9px; } }
+@media (max-width: 520px) { .tile { min-height: 104px; padding: .55rem .55rem .5rem; } .tile .num { font-size: 1.8rem; } .tile .ttl { display: none; } .tile.today::after { top: auto; bottom: 6px; right: 6px; font-size: 9px; } }
 
 /* Panel */
-.panel { background: var(--surface); border-radius: 24px; border: 1px solid var(--line); box-shadow: var(--shadow); padding: 1.4rem; min-width: 0; scroll-margin-top: 12px; }
+.panel { grid-column: 1 / -1; position: relative; background: var(--surface); border-radius: 24px; border: 2px solid var(--coral); box-shadow: var(--shadow); padding: 1.4rem; min-width: 0; margin-block: 4px 6px; }
+.panel.anim { animation: open .25s ease-out; }
+.panel::before { content: ""; position: absolute; top: -9px; left: var(--notch, 50%); width: 16px; height: 16px; background: var(--surface); border-left: 2px solid var(--coral); border-top: 2px solid var(--coral); transform: translateX(-50%) rotate(45deg); border-top-left-radius: 4px; }
+@keyframes open { from { opacity: .4; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.p-top { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; }
+.close { border: 1.5px solid var(--line); background: transparent; border-radius: 999px; padding: .3rem .75rem; font-size: 13px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
+.close:hover { border-color: var(--muted); }
+.tile { scroll-margin-top: 12px; }
 @media (max-width: 520px) { .panel { padding: 1.1rem; border-radius: 20px; } }
-.p-date { font-size: 13px; font-weight: 600; color: var(--coral); text-transform: capitalize; }
+.p-date { font-size: 13px; font-weight: 600; color: var(--coral); }
 .p-title { display: flex; align-items: baseline; gap: .6rem; flex-wrap: wrap; margin-top: .15rem; }
 .p-title h2 { font-size: clamp(2rem, 4.5vw, 2.8rem); font-weight: 800; letter-spacing: -.03em; line-height: 1; }
 .p-title .theme { font-family: var(--f-display); font-weight: 500; font-size: 1.1rem; color: var(--muted); }
@@ -205,7 +213,7 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
     </section>
 
     <section class="panel" id="panel" aria-live="polite">
-      <div class="p-date" id="pDate"></div>
+      <div class="p-top"><div class="p-date" id="pDate"></div><button class="close" type="button" id="pClose">Cerrar ✕</button></div>
       <div class="p-title"><h2 id="pChap"></h2><span class="theme" id="pTheme"></span></div>
       <p class="p-sum" id="pSum"></p>
       <div class="verses" id="pVerses"></div>
@@ -330,7 +338,9 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
   }
 
   function renderGrid() {
-    const grid = $("grid"); grid.textContent = "";
+    const grid = $("grid"), panel = $("panel");
+    panel.remove(); grid.textContent = "";
+    let selTile = null;
     const counts = {}; allShared().forEach((e) => { counts[e.day] = (counts[e.day] || 0) + 1; });
     const read = myRead();
     for (let d = 1; d <= 24; d++) {
@@ -345,18 +355,38 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
         counts[d] ? el("span", { class: "chip-mini", text: "💬 " + counts[d] }) : null,
         el("span", { class: "check", "aria-hidden": "true", text: "✓" })
       ]);
-      grid.appendChild(el("button", {
+      const tile = el("button", {
         class: cls, type: "button", "aria-pressed": String(d === state.sel),
         "aria-label": "Día " + d + ", Lucas " + d + ": " + DAYS[d - 1][0] + (read.has(d) ? ", leído" : ""),
-        onclick: () => select(d, true)
+        onclick: () => select(d === state.sel ? null : d, true)
       }, [
         el("span", { class: "date", text: fmtShort.format(date) }),
         el("span", { class: "num" }, [el("small", { text: "Lc" }), String(d)]),
         el("span", { class: "ttl", text: DAYS[d - 1][0] }),
         foot
-      ]));
+      ]);
+      if (d === state.sel) selTile = tile;
+      grid.appendChild(tile);
     }
+    // place the day panel right after the row that holds the selected tile
+    const cols = getComputedStyle(grid).gridTemplateColumns.split(" ").filter(Boolean).length || 4;
+    if (state.sel) {
+      const col = (state.sel - 1) % cols;
+      const rowEnd = Math.min(24, (Math.floor((state.sel - 1) / cols) + 1) * cols);
+      panel.style.setProperty("--notch", ((col + 0.5) / cols * 100) + "%");
+      grid.insertBefore(panel, grid.children[rowEnd] || null);
+      panel.hidden = false;
+    } else {
+      grid.appendChild(panel);
+      panel.hidden = true;
+    }
+    return selTile;
   }
+  let lastCols = 0;
+  window.addEventListener("resize", () => {
+    const cols = window.matchMedia("(min-width: 720px)").matches ? 6 : 4;
+    if (cols !== lastCols) { lastCols = cols; renderGrid(); }
+  });
 
   function renderStats() {
     const read = myRead();
@@ -383,8 +413,10 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
 
   // ---------- Panel ----------
   function renderPanel() {
+    if (!state.sel) return;
     const d = state.sel, info = DAYS[d - 1];
-    $("pDate").textContent = fmtLong.format(new Date(YEAR, 11, d)) + " · Día " + d + " de 24";
+    const ld = fmtLong.format(new Date(YEAR, 11, d));
+    $("pDate").textContent = ld.charAt(0).toUpperCase() + ld.slice(1) + " · Día " + d + " de 24";
     $("pChap").textContent = "Lucas " + d;
     $("pTheme").textContent = info[0];
     $("pSum").textContent = info[1];
@@ -469,10 +501,19 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
 
   function select(d, scroll) {
     state.sel = d;
-    if (location.hash !== "#dia-" + d) history.replaceState(null, "", "#dia-" + d);
-    renderGrid(); renderPanel();
-    if (scroll && window.matchMedia("(max-width: 959px)").matches) $("panel").scrollIntoView({ behavior: "smooth", block: "start" });
+    const hash = d ? "#dia-" + d : "";
+    if (location.hash !== hash) history.replaceState(null, "", hash || (location.pathname + location.search));
+    const tile = renderGrid(); renderPanel();
+    const pn = $("panel"); pn.classList.remove("anim"); void pn.offsetWidth; if (d) pn.classList.add("anim");
+    if (scroll && tile) {
+      const r = tile.getBoundingClientRect();
+      if (r.top < 0 || r.top > window.innerHeight * 0.45) tile.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   }
+  $("pClose").addEventListener("click", () => {
+    const d = state.sel; select(null, false);
+    const t = document.querySelector('#grid .tile:nth-child(' + d + ')'); if (t) t.focus();
+  });
   window.addEventListener("hashchange", () => { const n = dayFromHash(); if (n && n !== state.sel) select(n, false); });
 
   // ---------- Composer ----------
