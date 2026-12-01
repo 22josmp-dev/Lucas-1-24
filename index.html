@@ -1,8 +1,16 @@
-<title>Diciembre con Lucas</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Diciembre con Lucas · Neuma</title>
+<meta name="description" content="Estudio grupal de Lucas: un capítulo por día del 1 al 24 de diciembre.">
+<meta name="theme-color" content="#0F4F3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
 <style>
+html { -webkit-text-size-adjust: 100%; } body { margin: 0; } img { max-width: 100%; } [hidden] { display: none !important; }
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 /* Layout: an advent-calendar grid of 24 chapter tiles beside a sticky day panel (notes, reading, group feed). */
 :root {
   --bg: #F3F6F0;
@@ -195,7 +203,16 @@ textarea:focus { border-color: var(--ink); outline: none; }
 
 footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } .tile.sel { transform: none; } }
+.avatar { width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #fff; }
+.people .avatar { width: 26px; height: 26px; border: 2px solid var(--pine); margin-left: -7px; }
+.people .avatar:first-child { margin-left: 0; }
+.namebox { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-bottom: .6rem; }
+.namebox label { font-size: 13px; font-weight: 600; }
+.namebox input { flex: 1 1 180px; min-width: 0; border-radius: 999px; border: 1.5px solid var(--line); background: var(--bg); padding: .45rem .85rem; }
+.namebox input:focus { border-color: var(--ink); outline: none; }
 </style>
+</head>
+<body>
 
 <header class="hero">
   <div class="sticker" aria-hidden="true"></div>
@@ -255,6 +272,7 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
 
       <div class="composer">
         <h3>Tu nota de hoy</h3>
+        <div class="namebox"><label for="myName">Tu nombre</label><input id="myName" maxlength="40" autocomplete="name" placeholder="Escribe tu nombre para que el grupo sepa quién eres"></div>
         <div class="kinds" id="kinds" role="group" aria-label="Tipo de nota"></div>
         <label for="noteText" class="hint" style="display:block;margin:0 0 .3rem">Escribe una observación, idea, pregunta o lo que estés pensando</label>
         <textarea id="noteText" maxlength="2000" placeholder="Me llamó la atención que…"></textarea>
@@ -271,7 +289,7 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
     </section>
   </div>
 </main>
-<footer class="wrap">Todas las notas que se publican aquí las puede ver todo el grupo. Cada persona puede borrar las suyas.</footer>
+<footer class="wrap">Todas las notas que se publican aquí las ve todo el grupo. Cada persona puede editar o borrar las suyas desde el mismo celular donde las escribió.</footer>
 
 <script>
 (function () {
@@ -302,6 +320,8 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
     ["La cruz", "Jesús ante Pilato y Herodes, la crucifixión y la sepultura.", [["23:34","Padre, perdónalos"],["23:43","Hoy estarás conmigo en el paraíso"]], "¿Qué te dice el perdón de Jesús en la cruz?"],
     ["¡Ha resucitado!", "La tumba vacía, el camino a Emaús y la ascensión.", [["24:6","No está aquí, sino que ha resucitado"],["24:32","¿No ardía nuestro corazón?"]], "¿Cuándo has sentido arder tu corazón al leer la Palabra?"]
   ];
+  // Pega aquí la URL de la aplicación web de Apps Script (termina en /exec)
+  const API_URL = "";
   const YEAR = 2026;
   const KINDS = { obs: ["Observación", "k-obs"], idea: ["Idea", "k-idea"], preg: ["Pregunta", "k-preg"], pens: ["Pensamiento", "k-pens"] };
   const fmtLong = new Intl.DateTimeFormat("es", { weekday: "long", day: "numeric", month: "long" });
@@ -424,11 +444,16 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
       return (d.entries && d.entries.length) || (d.read && d.read.length);
     });
     const box = $("people"); box.textContent = "";
-    if (!ids.length || !state.user) return;
-    const ps = await state.user.profiles(ids.slice(0, 8));
-    box.textContent = "";
-    ids.slice(0, 8).forEach((id) => { const p = ps[id]; if (p) box.appendChild(el("img", { src: p.avatarUrl, alt: p.name || "Participante", title: p.name || "Participante" })); });
+    if (!ids.length) return;
+    ids.slice(0, 8).forEach((id) => box.appendChild(avatar(id, state.names[id] || "")));
     if (ids.length > 8) box.appendChild(el("span", { class: "chip-mini", style: "margin-left:4px", text: "+" + (ids.length - 8) }));
+  }
+
+  function colorFor(id) { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return ["#0F4F3E", "#C2338A", "#2F8CEB", "#E2502F", "#7A4DD8", "#1E8A68", "#B7791F"][h % 7]; }
+  function avatar(id, name) {
+    const n = (name || "?").trim();
+    const ini = n.split(/\s+/).slice(0, 2).map((w) => w.charAt(0)).join("").toUpperCase() || "?";
+    const a = el("span", { class: "avatar", title: n, "aria-hidden": "true", text: ini }); a.style.background = colorFor(id); return a;
   }
 
   // ---------- Panel ----------
@@ -449,7 +474,7 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
     const b = $("pDone");
     b.textContent = done ? "✓ Leído" : "Marcar como leído";
     b.classList.toggle("done", done);
-    b.disabled = !state.db || !state.myId || !state.canWrite || !state.loaded;
+    b.disabled = !API_URL || !state.myId || !state.canWrite || !state.loaded;
     let readers = 0; for (const id in state.sharedDocs) { const r = state.sharedDocs[id].read; if (Array.isArray(r) && r.includes(d)) readers++; }
     $("pReaders").textContent = readers ? (readers === 1 ? "1 persona ya lo leyó" : readers + " personas ya lo leyeron") : "";
     renderFeed();
@@ -485,29 +510,22 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
     $("cGroup").textContent = dayList.length ? "· " + dayList.length + (dayList.length === 1 ? " nota" : " notas") : "";
     renderFilters(dayList);
     const list = state.filter === "all" ? dayList : dayList.filter((e) => e.kind === state.filter);
-    let profiles = {};
-    if (state.user && list.length) {
-      const ids = [...new Set(list.map((e) => e.uid).filter(Boolean))];
-      try { profiles = await state.user.profiles(ids); } catch (_) {}
-    }
     if (tok !== feedToken) return;
     const feed = $("feed"); feed.textContent = "";
-    if (!state.loaded && state.db) { feed.appendChild(el("div", { class: "empty", text: "Cargando las notas del grupo…" })); return; }
+    if (!state.loaded && API_URL) { feed.appendChild(el("div", { class: "empty", text: "Cargando las notas del grupo…" })); return; }
     if (!list.length) {
       feed.appendChild(el("div", { class: "empty", text: "Todavía nadie ha compartido nada sobre Lucas " + d + ". ¡Sé la primera persona en escribir!" }));
       return;
     }
-    const isOwner = state.me && state.me.isOwner;
     list.forEach((e) => {
       const uid = e.uid;
-      const p = profiles[uid] || {};
       const mine = uid === state.myId;
       const k = KINDS[e.kind] ? e.kind : "obs";
       const editing = mine && state.editing === e.id;
       const acts = el("div", { class: "acts" });
       if (mine && !editing) acts.appendChild(el("button", { class: "act", type: "button", text: "Editar",
         onclick: () => { state.editing = e.id; state.editDraft = e.text; renderFeed(); } }));
-      if ((mine || isOwner) && !editing) {
+      if (mine && !editing) {
         const del = el("button", { class: "act danger", type: "button", text: "Borrar" });
         del.addEventListener("click", () => {
           if (!del.classList.contains("confirm")) { del.classList.add("confirm"); del.textContent = "¿Borrar? Toca otra vez"; setTimeout(() => { del.classList.remove("confirm"); del.textContent = "Borrar"; }, 3500); return; }
@@ -544,8 +562,8 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
         ]),
         body,
         el("div", { class: "by" }, [
-          el("img", { src: p.avatarUrl || "", alt: "" }),
-          el("span", { class: "who", text: mine ? "Tú" : (p.name || "Alguien del grupo") }),
+          avatar(uid, e.name),
+          el("span", { class: "who", text: mine ? "Tú" : (e.name || "Alguien del grupo") }),
           e.edited ? el("span", { class: "edited", text: "· editada" }) : null,
           acts
         ])
@@ -573,21 +591,49 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
 
   // ---------- Composer ----------
 
-  // one write at a time per document
-  const queues = {};
-  function enqueue(key, fn) { const q = (queues[key] || Promise.resolve()).then(fn, fn); queues[key] = q.catch(() => {}); return q; }
+  // ---------- Backend (Google Sheets + Apps Script) ----------
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (_) { return null; } }
+  function newSecret() { const a = new Uint8Array(16); crypto.getRandomValues(a); return Array.from(a, (b) => b.toString(16).padStart(2, "0")).join(""); }
+  let secret = store("lucas.secret");
+  if (!secret) { secret = newSecret(); store("lucas.secret", secret); }
+  async function uidOf(sec) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(sec));
+    return Array.from(new Uint8Array(buf).slice(0, 12), (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  function myName() { return $("myName").value.trim().slice(0, 40); }
+  $("myName").value = store("lucas.name") || "";
+  $("myName").addEventListener("change", () => store("lucas.name", myName()));
 
-  function sharedRef(uid) { return state.db.doc("notes/" + uid); }
-  function cloneShared(uid) {
-    const d = state.sharedDocs[uid] || {};
-    return { entries: Array.isArray(d.entries) ? d.entries.slice() : [], read: Array.isArray(d.read) ? d.read.slice() : [] };
+  function apply(data) {
+    if (!data || !data.ok) throw { code: data && data.error };
+    const next = {}; const names = {};
+    (data.notes || []).forEach((n) => {
+      if (!n.uid) return;
+      (next[n.uid] = next[n.uid] || { entries: [], read: [] }).entries.push(n);
+      if (n.name) names[n.uid] = n.name;
+    });
+    (data.reads || []).forEach((r) => { if (r.uid && Number.isInteger(r.day)) (next[r.uid] = next[r.uid] || { entries: [], read: [] }).read.push(r.day); });
+    state.sharedDocs = next; state.names = names; state.loaded = true;
+    if (state.editing) { renderStats(); renderPeople(); return; } // don't interrupt someone editing
+    renderStats(); renderGrid(); renderPanel(); renderPeople();
+  }
+  let busy = 0;
+  async function load() {
+    if (!API_URL || busy) return;
+    try { const r = await fetch(API_URL, { cache: "no-store" }); apply(await r.json()); banner(""); }
+    catch (_) { if (!state.loaded) banner("No se pudieron cargar las notas. Revisa tu conexión; reintentamos solos."); }
+  }
+  async function api(body) {
+    busy++;
+    try {
+      const r = await fetch(API_URL, { method: "POST", body: JSON.stringify(Object.assign({ secret }, body)) });
+      apply(await r.json()); banner("");
+    } finally { busy--; }
   }
 
   function showError(e) {
-    const code = e && e.code;
     let msg = "No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.";
-    if (code === "invalid_argument") { msg = "No tienes permiso para escribir aquí. Pídele al organizador acceso de “Colaborador”."; }
-    if (code === "quota_exceeded") msg = "El espacio de notas está lleno. Avísale al organizador.";
+    if (e && e.code === "auth") msg = "Solo puedes cambiar tus propias notas (desde el mismo celular o navegador donde las escribiste).";
     banner(msg);
   }
   function banner(msg) { const b = $("banner"); b.textContent = msg; b.hidden = !msg; }
@@ -595,41 +641,24 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
   $("postBtn").addEventListener("click", async () => {
     const ta = $("noteText");
     const text = ta.value.trim();
+    if (!myName()) { $("myName").focus(); banner("Escribe tu nombre antes de publicar."); return; }
     if (!text) { ta.focus(); return; }
-    if (!state.db || !state.myId || !state.loaded) return;
-    const entry = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), day: state.sel, kind: state.kind, text: text.slice(0, 2000), at: Date.now() };
-    const btn = $("postBtn"); btn.disabled = true;
-    try {
-      await enqueue("shared", () => { const body = cloneShared(state.myId); body.entries.push(entry); return sharedRef(state.myId).set(body); });
-      ta.value = ""; banner("");
-      renderFeed();
-    } catch (e) { showError(e); }
-    finally { btn.disabled = false; }
+    if (!API_URL || !state.loaded) return;
+    store("lucas.name", myName());
+    const btn = $("postBtn"); btn.disabled = true; btn.textContent = "Publicando…";
+    try { await api({ action: "add", day: state.sel, kind: state.kind, text: text.slice(0, 2000), name: myName() }); ta.value = ""; }
+    catch (e) { showError(e); }
+    finally { btn.disabled = false; btn.textContent = "Publicar"; }
   });
 
-  async function editEntry(e, text) {
-    await enqueue("shared", () => {
-      const body = cloneShared(state.myId);
-      body.entries = body.entries.map((x) => x.id === e.id ? Object.assign({}, x, { text, edited: Date.now() }) : x);
-      return sharedRef(state.myId).set(body);
-    });
-  }
-  async function removeEntry(e, uid) {
-    try {
-      await enqueue(uid === state.myId ? "shared" : "shared:" + uid, () => { const body = cloneShared(uid); body.entries = body.entries.filter((x) => x.id !== e.id); return sharedRef(uid).set(body); });
-    } catch (err) { showError(err); }
-  }
+  async function editEntry(e, text) { await api({ action: "edit", id: e.id, text }); }
+  async function removeEntry(e) { try { await api({ action: "del", id: e.id }); } catch (err) { showError(err); } }
 
   $("pDone").addEventListener("click", async () => {
-    if (!state.db || !state.myId) return;
-    const d = state.sel;
-    try {
-      await enqueue("shared", () => {
-        const body = cloneShared(state.myId);
-        body.read = body.read.includes(d) ? body.read.filter((x) => x !== d) : body.read.concat(d).sort((a, b) => a - b);
-        return sharedRef(state.myId).set(body);
-      });
-    } catch (e) { showError(e); }
+    if (!API_URL || !state.myId) return;
+    const d = state.sel, b = $("pDone"); b.disabled = true;
+    try { await api({ action: "read", day: d, on: !myRead().has(d), name: myName() }); } catch (e) { showError(e); }
+    finally { b.disabled = false; }
   });
 
   function setReadOnly(msg) {
@@ -642,27 +671,14 @@ footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
   renderKinds(); renderStats(); renderGrid(); renderPanel();
 
   (async function boot() {
-    const claude = window.claude;
-    if (!claude || !claude.use) { setReadOnly("Abre esta página en claude.ai para escribir y ver las notas del grupo."); return; }
-    const [db, user] = await Promise.all([claude.use("db"), claude.use("user")]);
-    state.db = db; state.user = user;
-    if (!db) { setReadOnly("Inicia sesión en claude.ai para escribir notas y ver las del grupo."); banner("Inicia sesión en claude.ai para escribir notas y ver lo que comparte el grupo."); renderPanel(); return; }
-    state.me = user ? await user.me() : null;
-    state.myId = user ? await user.id() : null;
-    if (!state.myId) setReadOnly("No pudimos identificarte. Inicia sesión en claude.ai para escribir notas.");
-    const can = user ? await user.can("data.write") : null;
-    if (can === false) setReadOnly("Puedes leer las notas del grupo. Para escribir, pídele al organizador acceso de “Colaborador”.");
-
-    const timer = setTimeout(() => { if (!state.loaded) banner("Las notas están tardando en cargar. Revisa tu conexión; se actualizarán solas."); }, 10000);
-    db.collection("notes").onSnapshot((snap) => {
-      const next = {};
-      snap.docs.forEach((doc) => { if (doc.exists) { const data = doc.data() || {}; next[doc.id] = { entries: Array.isArray(data.entries) ? data.entries : [], read: Array.isArray(data.read) ? data.read : [] }; } });
-      state.sharedDocs = next;
-      if (!snap.metadata.fromCache) { clearTimeout(timer); if (!state.loaded) banner(""); }
-      state.loaded = true;
-      renderStats(); renderGrid(); renderPanel(); renderPeople();
-    }, (err) => { clearTimeout(timer); state.loaded = true; banner(err && err.code === "revoked" ? "Ya no tienes acceso a las notas de este estudio." : "No se pudieron cargar las notas del grupo. Recarga la página más tarde."); renderPanel(); });
-
+    if (!API_URL) { setReadOnly("La página todavía no está conectada a la hoja de cálculo."); banner("Falta conectar la hoja de cálculo del grupo (API_URL)."); renderPanel(); return; }
+    try { state.myId = await uidOf(secret); } catch (_) { setReadOnly("Tu navegador no permite publicar notas. Prueba con Chrome o Safari actualizados."); }
+    state.db = true;
+    await load();
+    setInterval(() => { if (!document.hidden) load(); }, 20000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
   })();
 })();
 </script>
+</body>
+</html>
