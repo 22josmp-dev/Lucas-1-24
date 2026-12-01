@@ -1,0 +1,598 @@
+<title>Diciembre con Lucas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: an advent-calendar grid of 24 chapter tiles beside a sticky day panel (notes, reading, group feed). */
+:root {
+  --bg: #F3F6F0;
+  --surface: #FFFFFF;
+  --surface-2: #E9EFE7;
+  --ink: #13201A;
+  --muted: #5A6A61;
+  --line: #D8E1D7;
+  --pine: #0F4F3E;
+  --pine-soft: #D7EBE2;
+  --coral: #FF5A3C;
+  --coral-soft: #FFE2DB;
+  --sun: #FFC23A;
+  --sun-soft: #FFF1CC;
+  --sky: #2F8CEB;
+  --sky-soft: #DCEBFC;
+  --berry: #C2338A;
+  --berry-soft: #F8DDEC;
+  --on-accent: #FFFFFF;
+  --hero-ink: #F3F6F0;
+  --shadow: 0 1px 0 rgba(19,32,26,.06), 0 8px 24px -12px rgba(19,32,26,.18);
+  --f-display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r: 18px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0C1411; --surface: #14201B; --surface-2: #1B2A24; --ink: #ECF2ED; --muted: #94A69B; --line: #263630;
+    --pine: #0F3B2F; --pine-soft: #17372D; --coral: #FF6A4D; --coral-soft: #3A1E18; --sun: #FFCB52; --sun-soft: #3A3018;
+    --sky: #6AB2FF; --sky-soft: #172B40; --berry: #F07BC0; --berry-soft: #3A1A2D; --on-accent: #FFFFFF; --hero-ink: #ECF2ED;
+    --shadow: 0 1px 0 rgba(0,0,0,.3), 0 10px 30px -14px rgba(0,0,0,.6);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0C1411; --surface: #14201B; --surface-2: #1B2A24; --ink: #ECF2ED; --muted: #94A69B; --line: #263630;
+  --pine: #0F3B2F; --pine-soft: #17372D; --coral: #FF6A4D; --coral-soft: #3A1E18; --sun: #FFCB52; --sun-soft: #3A3018;
+  --sky: #6AB2FF; --sky-soft: #172B40; --berry: #F07BC0; --berry-soft: #3A1A2D; --on-accent: #FFFFFF; --hero-ink: #ECF2ED;
+  --shadow: 0 1px 0 rgba(0,0,0,.3), 0 10px 30px -14px rgba(0,0,0,.6);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.5; }
+button, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; }
+
+.wrap { max-width: 1240px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* Hero */
+.hero { background: var(--pine); color: var(--hero-ink); margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 2.25rem); padding-bottom: 2.25rem; position: relative; overflow: hidden; }
+.hero .wrap { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.5rem; position: relative; z-index: 1; }
+.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; opacity: .8; }
+.hero h1 { font-size: clamp(2.6rem, 7vw, 4.8rem); font-weight: 800; line-height: .95; letter-spacing: -.03em; margin-top: .4rem; }
+.hero h1 em { font-style: normal; color: var(--sun); }
+.hero p { margin: .8rem 0 0; max-width: 46ch; opacity: .88; }
+.sticker { position: absolute; right: -40px; top: -60px; width: 260px; height: 260px; border-radius: 50%; background: var(--coral); opacity: .9; }
+.sticker2 { position: absolute; right: 150px; bottom: -90px; width: 160px; height: 160px; border-radius: 50%; background: var(--sun); opacity: .85; }
+.stats { display: flex; gap: .75rem; flex-wrap: wrap; }
+.stat { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); backdrop-filter: blur(6px); border-radius: 16px; padding: .7rem 1rem; min-width: 120px; }
+.stat b { display: block; font-family: var(--f-display); font-size: 1.7rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 12px; opacity: .85; }
+.bar { height: 6px; border-radius: 6px; background: rgba(255,255,255,.18); margin-top: .5rem; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--sun); width: 0; transition: width .4s; }
+.people { display: flex; align-items: center; margin-top: .35rem; min-height: 26px; }
+.people img { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--pine); margin-left: -7px; background: var(--surface); }
+.people img:first-child { margin-left: 0; }
+
+/* Banner */
+.banner { margin-top: 1rem; padding: .75rem 1rem; border-radius: 14px; background: var(--sun-soft); color: var(--ink); font-size: 14px; border: 1px solid var(--line); }
+
+/* Main layout */
+main { padding-block: 1.5rem 3rem; }
+.layout { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 960px) { .layout { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; } .panel { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); max-height: calc(100vh - 32px); overflow: auto; } }
+
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: .9rem; flex-wrap: wrap; }
+.section-head h2 { font-size: 1.35rem; font-weight: 700; }
+.legend { display: flex; gap: .9rem; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+.legend span { display: inline-flex; align-items: center; gap: .35rem; }
+.legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+/* Calendar grid */
+.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 520px) { .grid { gap: 8px; } }
+.tile { position: relative; text-align: left; border: 1.5px solid var(--line); background: var(--surface); border-radius: var(--r); padding: .7rem .75rem .65rem; cursor: pointer; display: flex; flex-direction: column; gap: .15rem; min-height: 132px; transition: transform .15s, border-color .15s, background .15s; min-width: 0; }
+.tile:hover { transform: translateY(-2px); border-color: var(--muted); }
+.tile .date { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.tile .num { font-family: var(--f-display); font-weight: 800; font-size: 2.3rem; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.tile .num small { font-size: .8rem; font-weight: 700; letter-spacing: 0; margin-right: .15rem; color: var(--muted); }
+.tile .ttl { font-size: 12.5px; line-height: 1.3; color: var(--muted); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tile .foot { margin-top: auto; display: flex; gap: .35rem; align-items: center; padding-top: .35rem; }
+.chip-mini { font-size: 11px; font-weight: 700; padding: .1rem .45rem; border-radius: 999px; background: var(--surface-2); color: var(--ink); font-variant-numeric: tabular-nums; }
+.tile.past { background: var(--surface); }
+.tile.future { background: transparent; border-style: dashed; }
+.tile.read { background: var(--pine-soft); border-color: transparent; }
+.tile.read .check { display: inline-flex; }
+.check { display: none; width: 18px; height: 18px; border-radius: 50%; background: var(--pine); color: var(--on-accent); align-items: center; justify-content: center; font-size: 11px; font-weight: 800; }
+:root .tile.read .check { background: #1E8A68; }
+.tile.today { border-color: var(--coral); border-width: 2px; }
+.tile.today::after { content: "HOY"; position: absolute; top: 8px; right: 8px; font-size: 10px; font-weight: 800; letter-spacing: .08em; background: var(--coral); color: var(--on-accent); padding: .12rem .4rem; border-radius: 999px; }
+.tile.sel { background: var(--coral); border-color: var(--coral); color: var(--on-accent); transform: translateY(-2px) rotate(-1deg); box-shadow: var(--shadow); }
+.tile.sel .date, .tile.sel .ttl, .tile.sel .num small { color: var(--on-accent); opacity: .9; }
+.tile.sel.today::after { background: var(--on-accent); color: var(--coral); }
+.tile.sel .chip-mini { background: rgba(255,255,255,.25); color: var(--on-accent); }
+@media (max-width: 520px) { .tile { min-height: 104px; padding: .55rem .55rem .5rem; } .tile .num { font-size: 1.8rem; } .tile .ttl { display: none; } .tile.today::after { top: 6px; right: 6px; font-size: 9px; } }
+
+/* Panel */
+.panel { background: var(--surface); border-radius: 24px; border: 1px solid var(--line); box-shadow: var(--shadow); padding: 1.4rem; min-width: 0; scroll-margin-top: 12px; }
+@media (max-width: 520px) { .panel { padding: 1.1rem; border-radius: 20px; } }
+.p-date { font-size: 13px; font-weight: 600; color: var(--coral); text-transform: capitalize; }
+.p-title { display: flex; align-items: baseline; gap: .6rem; flex-wrap: wrap; margin-top: .15rem; }
+.p-title h2 { font-size: clamp(2rem, 4.5vw, 2.8rem); font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.p-title .theme { font-family: var(--f-display); font-weight: 500; font-size: 1.1rem; color: var(--muted); }
+.p-sum { color: var(--muted); margin: .6rem 0 0; }
+.verses { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .9rem; }
+.verse { font-size: 13px; padding: .3rem .65rem; border-radius: 10px; background: var(--sun-soft); color: var(--ink); }
+.verse b { font-variant-numeric: tabular-nums; margin-right: .3rem; }
+.ask { margin-top: 1rem; padding: .85rem 1rem; border-radius: 14px; background: var(--surface-2); }
+.ask .lbl { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.ask p { margin: .2rem 0 0; font-family: var(--f-display); font-size: 1.1rem; font-weight: 500; line-height: 1.35; }
+.actions { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1rem; align-items: center; }
+.btn { display: inline-flex; align-items: center; gap: .45rem; border-radius: 999px; padding: .6rem 1.05rem; font-weight: 600; font-size: 14px; border: 1.5px solid var(--line); background: var(--surface); cursor: pointer; text-decoration: none; color: var(--ink); }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn.primary:hover { opacity: .9; }
+.btn.done { background: var(--pine-soft); border-color: transparent; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.readers { font-size: 13px; color: var(--muted); }
+
+/* Composer */
+.composer { margin-top: 1.4rem; padding-top: 1.2rem; border-top: 1px dashed var(--line); }
+.composer h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: .6rem; }
+.kinds { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .6rem; }
+.kind { border: 1.5px solid var(--line); background: transparent; border-radius: 999px; padding: .3rem .75rem; font-size: 13px; font-weight: 600; cursor: pointer; }
+.kind[aria-pressed="true"] { border-color: transparent; }
+.k-obs { --k: var(--pine-soft); } .k-idea { --k: var(--sun-soft); } .k-preg { --k: var(--sky-soft); } .k-pens { --k: var(--berry-soft); }
+.kind[aria-pressed="true"], .tag { background: var(--k); }
+textarea { width: 100%; min-height: 96px; resize: vertical; border-radius: 14px; border: 1.5px solid var(--line); background: var(--bg); padding: .75rem .85rem; line-height: 1.5; }
+textarea:focus { border-color: var(--ink); outline: none; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: .6rem; flex-wrap: wrap; margin-top: .6rem; }
+.seg { display: inline-flex; background: var(--surface-2); border-radius: 999px; padding: 3px; }
+.seg button { border: 0; background: transparent; padding: .38rem .8rem; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.hint { font-size: 12px; color: var(--muted); margin-top: .4rem; }
+
+/* Feed */
+.tabs { display: flex; gap: .3rem; margin-top: 1.4rem; border-bottom: 1px solid var(--line); }
+.tabs button { border: 0; background: transparent; padding: .55rem .4rem; margin-right: .6rem; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 2.5px solid transparent; margin-bottom: -1px; }
+.tabs button[aria-selected="true"] { color: var(--ink); border-color: var(--coral); }
+.feed { display: flex; flex-direction: column; gap: .7rem; margin-top: .9rem; }
+.note { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: .65rem; padding: .8rem .9rem; border-radius: 16px; background: var(--bg); border: 1px solid var(--line); }
+.note img { width: 34px; height: 34px; border-radius: 50%; }
+.note .meta { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; font-size: 13px; }
+.note .who { font-weight: 700; }
+.note .when { color: var(--muted); font-size: 12px; }
+.tag { font-size: 11px; font-weight: 700; padding: .08rem .5rem; border-radius: 999px; color: var(--ink); }
+.note .txt { margin: .25rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.del { margin-left: auto; border: 0; background: transparent; color: var(--muted); font-size: 12px; cursor: pointer; padding: .1rem .3rem; border-radius: 6px; }
+.del:hover { color: var(--coral); }
+.del.confirm { color: var(--on-accent); background: var(--coral); }
+.empty { text-align: center; padding: 1.4rem 1rem; color: var(--muted); border: 1.5px dashed var(--line); border-radius: 16px; font-size: 14px; }
+.lock { display: inline-flex; align-items: center; gap: .3rem; font-size: 11px; font-weight: 700; color: var(--muted); }
+
+footer { color: var(--muted); font-size: 12px; padding-bottom: 2rem; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } .tile.sel { transform: none; } }
+</style>
+
+<header class="hero">
+  <div class="sticker" aria-hidden="true"></div>
+  <div class="sticker2" aria-hidden="true"></div>
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">Estudio grupal · 1 al 24 de diciembre</div>
+      <h1>Diciembre<br>con <em>Lucas</em></h1>
+      <p>Un capítulo por día, 24 días hasta Nochebuena. Lee, anota lo que Dios te muestre y mira lo que el grupo va descubriendo.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="statToday">—</b><span id="statTodayLbl">Hoy</span></div>
+      <div class="stat"><b id="statMine">0/24</b><span>Capítulos que leíste</span><div class="bar"><i id="statBar"></i></div></div>
+      <div class="stat"><b id="statNotes">0</b><span>Notas del grupo</span><div class="people" id="people"></div></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="banner" id="banner" hidden></div>
+  <div class="layout" style="margin-top:1rem">
+    <section aria-labelledby="calH">
+      <div class="section-head">
+        <h2 id="calH">El calendario</h2>
+        <div class="legend">
+          <span><i style="background:var(--coral)"></i>Hoy</span>
+          <span><i style="background:var(--pine-soft);border:1px solid var(--line)"></i>Ya lo leíste</span>
+          <span><i style="border:1.5px dashed var(--muted)"></i>Próximamente</span>
+        </div>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section class="panel" id="panel" aria-live="polite">
+      <div class="p-date" id="pDate"></div>
+      <div class="p-title"><h2 id="pChap"></h2><span class="theme" id="pTheme"></span></div>
+      <p class="p-sum" id="pSum"></p>
+      <div class="verses" id="pVerses"></div>
+      <div class="ask"><div class="lbl">Para pensar</div><p id="pAsk"></p></div>
+      <div class="actions">
+        <a class="btn primary" id="pRead" href="#" target="_blank" rel="noopener">Leer el capítulo ↗</a>
+        <button class="btn" id="pDone" type="button">Marcar como leído</button>
+        <span class="readers" id="pReaders"></span>
+      </div>
+
+      <div class="composer">
+        <h3>Tu nota de hoy</h3>
+        <div class="kinds" id="kinds" role="group" aria-label="Tipo de nota"></div>
+        <label for="noteText" class="hint" style="display:block;margin:0 0 .3rem">Escribe una observación, idea, pregunta o lo que estés pensando</label>
+        <textarea id="noteText" maxlength="2000" placeholder="Me llamó la atención que…"></textarea>
+        <div class="row">
+          <div class="seg" role="group" aria-label="Quién puede verla">
+            <button type="button" id="visGroup" aria-pressed="true">👥 Compartir con el grupo</button>
+            <button type="button" id="visMe" aria-pressed="false">🔒 Solo para mí</button>
+          </div>
+          <button class="btn primary" type="button" id="postBtn">Publicar</button>
+        </div>
+        <div class="hint" id="composeHint">Tus notas compartidas solo las puedes editar o borrar tú. Todos en el grupo pueden leerlas.</div>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tabGroup" aria-selected="true">Del grupo <span id="cGroup">(0)</span></button>
+        <button role="tab" id="tabMine" aria-selected="false">🔒 Mis notas privadas <span id="cMine">(0)</span></button>
+      </div>
+      <div class="feed" id="feed"></div>
+    </section>
+  </div>
+</main>
+<footer class="wrap">Las notas compartidas las ve todo el grupo. Las notas “solo para mí” se guardan en tu espacio privado y nadie más puede leerlas.</footer>
+
+<script>
+(function () {
+  "use strict";
+  const DAYS = [
+    ["Promesas cumplidas", "El ángel anuncia el nacimiento de Juan y de Jesús. María responde con fe y canta el Magníficat.", [["1:37","Nada hay imposible para Dios"],["1:38","Hágase conmigo conforme a tu palabra"]], "¿Qué promesa de Dios te cuesta creer hoy?"],
+    ["Nace el Salvador", "Jesús nace en Belén, los pastores reciben la noticia, Simeón y Ana lo reconocen, y Jesús niño en el templo.", [["2:10","Nuevas de gran gozo"],["2:52","Crecía en sabiduría y en gracia"]], "¿Cómo respondes cuando Dios llega de forma sencilla e inesperada?"],
+    ["Preparen el camino", "Juan el Bautista predica arrepentimiento. Jesús es bautizado y se presenta su genealogía.", [["3:4","Preparad el camino del Señor"],["3:22","Tú eres mi Hijo amado"]], "¿Qué necesita prepararse en tu vida para recibir a Jesús?"],
+    ["Tentado y rechazado", "Jesús vence la tentación en el desierto y es rechazado en Nazaret.", [["4:4","No solo de pan vivirá el hombre"],["4:18","El Espíritu del Señor está sobre mí"]], "¿Con qué tentación te identificas más y cómo responde Jesús?"],
+    ["Redes llenas", "La pesca milagrosa, sanidades y el llamado de Leví.", [["5:10","Serás pescador de hombres"],["5:32","No he venido a llamar a justos"]], "¿Qué significaría “dejarlo todo” para ti esta semana?"],
+    ["El sermón del llano", "Jesús elige a los doce y enseña las bienaventuranzas y el amor a los enemigos.", [["6:20","Bienaventurados vosotros los pobres"],["6:31","Como queréis que hagan los hombres…"]], "¿Cuál de las bienaventuranzas te desafía más?"],
+    ["Fe que sorprende", "El siervo del centurión, el hijo de la viuda de Naín y la mujer que unge a Jesús.", [["7:9","Ni aun en Israel he hallado tanta fe"],["7:47","Amó mucho"]], "¿Qué te enseña la fe del centurión sobre confiar?"],
+    ["La semilla y la tormenta", "La parábola del sembrador, Jesús calma la tempestad y sana a la hija de Jairo.", [["8:15","La buena tierra"],["8:25","¿Dónde está vuestra fe?"]], "¿Qué tipo de tierra ha sido tu corazón últimamente?"],
+    ["¿Quién es Jesús?", "Los doce son enviados, alimentación de los cinco mil, confesión de Pedro y la transfiguración.", [["9:20","¿Quién decís que soy?"],["9:23","Tome su cruz cada día"]], "Si Jesús te preguntara “¿quién dices que soy?”, ¿qué responderías?"],
+    ["El prójimo", "Envío de los setenta, el buen samaritano, y Marta y María.", [["10:27","Amarás al Señor tu Dios"],["10:42","Solo una cosa es necesaria"]], "¿Eres más Marta o María en esta temporada?"],
+    ["Enséñanos a orar", "El Padre Nuestro, el amigo a medianoche, y pedir, buscar y llamar.", [["11:1","Señor, enséñanos a orar"],["11:9","Pedid, y se os dará"]], "¿Qué te gustaría pedirle a Dios con confianza?"],
+    ["Tesoro en el cielo", "El rico insensato, no se afanen por el mañana y estar preparados.", [["12:15","La vida no consiste en la abundancia"],["12:34","Donde está vuestro tesoro"]], "¿Dónde está puesto tu tesoro realmente?"],
+    ["La puerta angosta", "La higuera sin fruto, la mujer encorvada y el lamento por Jerusalén.", [["13:24","Esforzaos a entrar por la puerta angosta"],["13:34","Como la gallina a sus polluelos"]], "¿Qué fruto espera Dios ver en tu vida?"],
+    ["El costo de seguirle", "Los primeros asientos, la gran cena y lo que cuesta ser discípulo.", [["14:11","El que se humilla será enaltecido"],["14:27","El que no lleva su cruz"]], "¿Qué te cuesta seguir a Jesús?"],
+    ["Perdidos y hallados", "La oveja perdida, la moneda perdida y el hijo pródigo.", [["15:7","Habrá más gozo en el cielo"],["15:20","Corrió, y se echó sobre su cuello"]], "¿Con cuál de los dos hijos te identificas más?"],
+    ["Fiel en lo poco", "El mayordomo infiel, y el rico y Lázaro.", [["16:10","El que es fiel en lo muy poco"],["16:13","No podéis servir a Dios y a las riquezas"]], "¿En qué cosas pequeñas puedes ser fiel hoy?"],
+    ["Uno volvió a dar gracias", "La fe como grano de mostaza y los diez leprosos.", [["17:6","Fe como un grano de mostaza"],["17:15","Volvió, glorificando a Dios"]], "¿Por qué cosas no has vuelto a dar gracias?"],
+    ["Orar sin desmayar", "La viuda persistente, el fariseo y el publicano, el joven rico y el ciego de Jericó.", [["18:1","Orar siempre, y no desmayar"],["18:27","Lo imposible para los hombres"]], "¿Oras con insistencia o te rindes rápido?"],
+    ["Hoy ha venido la salvación", "Zaqueo, la parábola de las minas y la entrada triunfal a Jerusalén.", [["19:10","Buscar y salvar lo que se había perdido"],["19:40","Las piedras clamarían"]], "¿Qué cambió en Zaqueo al encontrarse con Jesús?"],
+    ["¿Con qué autoridad?", "Preguntas sobre la autoridad de Jesús, los labradores malvados y el tributo al César.", [["20:25","Dad a Dios lo que es de Dios"],["20:38","Dios no es Dios de muertos"]], "¿Qué le pertenece a Dios en tu vida?"],
+    ["La ofrenda de la viuda", "La viuda pobre da todo, y Jesús habla de las señales del fin.", [["21:3","Echó más que todos"],["21:33","Mis palabras no pasarán"]], "¿Qué significa dar de lo que nos falta?"],
+    ["La última cena", "La cena del Señor, Getsemaní, el arresto y la negación de Pedro.", [["22:19","Haced esto en memoria de mí"],["22:42","No se haga mi voluntad, sino la tuya"]], "¿Qué te enseña Getsemaní sobre la voluntad de Dios?"],
+    ["La cruz", "Jesús ante Pilato y Herodes, la crucifixión y la sepultura.", [["23:34","Padre, perdónalos"],["23:43","Hoy estarás conmigo en el paraíso"]], "¿Qué te dice el perdón de Jesús en la cruz?"],
+    ["¡Ha resucitado!", "La tumba vacía, el camino a Emaús y la ascensión.", [["24:6","No está aquí, sino que ha resucitado"],["24:32","¿No ardía nuestro corazón?"]], "¿Cuándo has sentido arder tu corazón al leer la Palabra?"]
+  ];
+  const YEAR = 2026;
+  const KINDS = { obs: ["Observación", "k-obs"], idea: ["Idea", "k-idea"], preg: ["Pregunta", "k-preg"], pens: ["Pensamiento", "k-pens"] };
+  const fmtLong = new Intl.DateTimeFormat("es", { weekday: "long", day: "numeric", month: "long" });
+  const fmtShort = new Intl.DateTimeFormat("es", { weekday: "short", day: "numeric" });
+  const fmtTime = new Intl.DateTimeFormat("es", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+
+  const $ = (id) => document.getElementById(id);
+  function el(tag, props, kids) {
+    const n = document.createElement(tag);
+    if (props) for (const k in props) {
+      if (k === "class") n.className = props[k];
+      else if (k === "text") n.textContent = props[k];
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), props[k]);
+      else n.setAttribute(k, props[k]);
+    }
+    (kids || []).forEach((c) => c && n.appendChild(typeof c === "string" ? document.createTextNode(c) : c));
+    return n;
+  }
+
+  const now = new Date();
+  const todayDay = (now.getFullYear() === YEAR && now.getMonth() === 11 && now.getDate() <= 24) ? now.getDate() : null;
+
+  const state = {
+    sel: todayDay || 1,
+    kind: "obs",
+    vis: "group",
+    tab: "group",
+    db: null, user: null, me: null, myId: null,
+    canWrite: true,
+    loaded: false,
+    sharedDocs: {},   // uid -> {entries, read}
+    privateEntries: [],
+    privLoaded: false,
+    names: {},
+  };
+
+  // ---------- Calendar ----------
+  function dayFromHash() {
+    const m = /^#dia-(\d{1,2})$/.exec(location.hash || "");
+    const n = m ? +m[1] : 0;
+    return n >= 1 && n <= 24 ? n : null;
+  }
+  const h = dayFromHash(); if (h) state.sel = h;
+
+  function allShared() {
+    const out = [];
+    for (const uid in state.sharedDocs) {
+      const d = state.sharedDocs[uid];
+      (Array.isArray(d.entries) ? d.entries : []).forEach((e) => {
+        if (e && typeof e.text === "string" && Number.isInteger(e.day)) out.push(Object.assign({ uid }, e));
+      });
+    }
+    return out;
+  }
+  function myRead() {
+    const d = state.myId && state.sharedDocs[state.myId];
+    return new Set(d && Array.isArray(d.read) ? d.read.filter(Number.isInteger) : []);
+  }
+
+  function renderGrid() {
+    const grid = $("grid"); grid.textContent = "";
+    const counts = {}; allShared().forEach((e) => { counts[e.day] = (counts[e.day] || 0) + 1; });
+    const read = myRead();
+    for (let d = 1; d <= 24; d++) {
+      const date = new Date(YEAR, 11, d);
+      let cls = "tile";
+      if (todayDay && d < todayDay) cls += " past";
+      if (todayDay ? d > todayDay : now < date) cls += " future";
+      if (read.has(d)) cls += " read";
+      if (d === todayDay) cls += " today";
+      if (d === state.sel) cls += " sel";
+      const foot = el("div", { class: "foot" }, [
+        counts[d] ? el("span", { class: "chip-mini", text: "💬 " + counts[d] }) : null,
+        el("span", { class: "check", "aria-hidden": "true", text: "✓" })
+      ]);
+      grid.appendChild(el("button", {
+        class: cls, type: "button", "aria-pressed": String(d === state.sel),
+        "aria-label": "Día " + d + ", Lucas " + d + ": " + DAYS[d - 1][0] + (read.has(d) ? ", leído" : ""),
+        onclick: () => select(d, true)
+      }, [
+        el("span", { class: "date", text: fmtShort.format(date) }),
+        el("span", { class: "num" }, [el("small", { text: "Lc" }), String(d)]),
+        el("span", { class: "ttl", text: DAYS[d - 1][0] }),
+        foot
+      ]));
+    }
+  }
+
+  function renderStats() {
+    const read = myRead();
+    $("statMine").textContent = read.size + "/24";
+    $("statBar").style.width = (read.size / 24 * 100) + "%";
+    $("statNotes").textContent = String(allShared().length);
+    if (todayDay) { $("statToday").textContent = "Lucas " + todayDay; $("statTodayLbl").textContent = "Lectura de hoy"; }
+    else if (now < new Date(YEAR, 11, 1)) { $("statToday").textContent = "1 dic"; $("statTodayLbl").textContent = "Empezamos"; }
+    else { $("statToday").textContent = "¡Listo!"; $("statTodayLbl").textContent = "Estudio completado"; }
+  }
+
+  async function renderPeople() {
+    const ids = Object.keys(state.sharedDocs).filter((id) => {
+      const d = state.sharedDocs[id];
+      return (d.entries && d.entries.length) || (d.read && d.read.length);
+    });
+    const box = $("people"); box.textContent = "";
+    if (!ids.length || !state.user) return;
+    const ps = await state.user.profiles(ids.slice(0, 8));
+    box.textContent = "";
+    ids.slice(0, 8).forEach((id) => { const p = ps[id]; if (p) box.appendChild(el("img", { src: p.avatarUrl, alt: p.name || "Participante", title: p.name || "Participante" })); });
+    if (ids.length > 8) box.appendChild(el("span", { class: "chip-mini", style: "margin-left:4px", text: "+" + (ids.length - 8) }));
+  }
+
+  // ---------- Panel ----------
+  function renderPanel() {
+    const d = state.sel, info = DAYS[d - 1];
+    $("pDate").textContent = fmtLong.format(new Date(YEAR, 11, d)) + " · Día " + d + " de 24";
+    $("pChap").textContent = "Lucas " + d;
+    $("pTheme").textContent = info[0];
+    $("pSum").textContent = info[1];
+    const v = $("pVerses"); v.textContent = "";
+    info[2].forEach(([ref, txt]) => v.appendChild(el("span", { class: "verse" }, [el("b", { text: ref }), txt])));
+    $("pAsk").textContent = info[3];
+    $("pRead").href = "https://www.biblegateway.com/passage/?search=Lucas+" + d + "&version=RVR1960";
+    $("pRead").textContent = "Leer Lucas " + d + " ↗";
+    const done = myRead().has(d);
+    const b = $("pDone");
+    b.textContent = done ? "✓ Leído" : "Marcar como leído";
+    b.classList.toggle("done", done);
+    b.disabled = !state.db || !state.myId || !state.canWrite || !state.loaded;
+    let readers = 0; for (const id in state.sharedDocs) { const r = state.sharedDocs[id].read; if (Array.isArray(r) && r.includes(d)) readers++; }
+    $("pReaders").textContent = readers ? (readers === 1 ? "1 persona ya lo leyó" : readers + " personas ya lo leyeron") : "";
+    renderFeed();
+  }
+
+  function renderKinds() {
+    const box = $("kinds"); box.textContent = "";
+    Object.keys(KINDS).forEach((k) => box.appendChild(el("button", {
+      type: "button", class: "kind " + KINDS[k][1], "aria-pressed": String(state.kind === k), text: KINDS[k][0],
+      onclick: () => { state.kind = k; renderKinds(); }
+    })));
+  }
+
+  let feedToken = 0;
+  async function renderFeed() {
+    const tok = ++feedToken;
+    const d = state.sel;
+    const shared = allShared().filter((e) => e.day === d).sort((a, b) => (b.at || 0) - (a.at || 0));
+    const priv = state.privateEntries.filter((e) => e && e.day === d && typeof e.text === "string").sort((a, b) => (b.at || 0) - (a.at || 0));
+    $("cGroup").textContent = "(" + shared.length + ")";
+    $("cMine").textContent = "(" + priv.length + ")";
+    $("tabGroup").setAttribute("aria-selected", String(state.tab === "group"));
+    $("tabMine").setAttribute("aria-selected", String(state.tab === "mine"));
+    const list = state.tab === "group" ? shared : priv;
+    let profiles = {};
+    if (state.user && list.length) {
+      const ids = [...new Set(list.map((e) => e.uid || state.myId).filter(Boolean))];
+      try { profiles = await state.user.profiles(ids); } catch (_) {}
+    }
+    if (tok !== feedToken) return;
+    const feed = $("feed"); feed.textContent = "";
+    if (!state.loaded && state.db) { feed.appendChild(el("div", { class: "empty", text: "Cargando las notas del grupo…" })); return; }
+    if (!list.length) {
+      feed.appendChild(el("div", { class: "empty", text: state.tab === "group"
+        ? "Todavía nadie ha compartido nada sobre Lucas " + d + ". ¡Sé la primera persona en escribir!"
+        : "Aquí verás las notas que guardes como “Solo para mí”. Nadie más puede verlas." }));
+      return;
+    }
+    const isOwner = state.me && state.me.isOwner;
+    list.forEach((e) => {
+      const uid = e.uid || state.myId;
+      const p = profiles[uid] || {};
+      const mine = uid === state.myId;
+      const k = KINDS[e.kind] || KINDS.obs;
+      const canDel = state.tab === "mine" || mine || isOwner;
+      let del = null;
+      if (canDel) {
+        del = el("button", { class: "del", type: "button", text: "Borrar" });
+        del.addEventListener("click", () => {
+          if (!del.classList.contains("confirm")) { del.classList.add("confirm"); del.textContent = "¿Seguro? Toca otra vez"; setTimeout(() => { del.classList.remove("confirm"); del.textContent = "Borrar"; }, 3500); return; }
+          removeEntry(e, state.tab === "mine" ? "private" : "shared", uid);
+        });
+      }
+      feed.appendChild(el("article", { class: "note" }, [
+        el("img", { src: p.avatarUrl || (state.me && state.me.avatarUrl) || "", alt: "" }),
+        el("div", { style: "min-width:0" }, [
+          el("div", { class: "meta" }, [
+            el("span", { class: "who", text: mine ? "Tú" : (p.name || "Alguien del grupo") }),
+            el("span", { class: "tag " + k[1], text: k[0] }),
+            state.tab === "mine" ? el("span", { class: "lock", text: "🔒 Privada" }) : null,
+            el("span", { class: "when", text: e.at ? fmtTime.format(new Date(e.at)) : "" }),
+            del
+          ]),
+          el("p", { class: "txt", text: e.text })
+        ])
+      ]));
+    });
+  }
+
+  function select(d, scroll) {
+    state.sel = d;
+    if (location.hash !== "#dia-" + d) history.replaceState(null, "", "#dia-" + d);
+    renderGrid(); renderPanel();
+    if (scroll && window.matchMedia("(max-width: 959px)").matches) $("panel").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  window.addEventListener("hashchange", () => { const n = dayFromHash(); if (n && n !== state.sel) select(n, false); });
+
+  // ---------- Composer ----------
+  function setVis(v) {
+    state.vis = v;
+    $("visGroup").setAttribute("aria-pressed", String(v === "group"));
+    $("visMe").setAttribute("aria-pressed", String(v === "me"));
+    $("postBtn").textContent = v === "group" ? "Publicar" : "Guardar en privado";
+    if (state.canWrite && state.db) $("composeHint").textContent = v === "group"
+      ? "Todos en el grupo podrán leerla. Solo tú puedes borrarla."
+      : "Se guarda en tu espacio privado. Nadie más, ni el organizador, puede verla.";
+  }
+  $("visGroup").addEventListener("click", () => setVis("group"));
+  $("visMe").addEventListener("click", () => setVis("me"));
+  $("tabGroup").addEventListener("click", () => { state.tab = "group"; renderFeed(); });
+  $("tabMine").addEventListener("click", () => { state.tab = "mine"; renderFeed(); });
+
+  // one write at a time per document
+  const queues = {};
+  function enqueue(key, fn) { const q = (queues[key] || Promise.resolve()).then(fn, fn); queues[key] = q.catch(() => {}); return q; }
+
+  function sharedRef(uid) { return state.db.doc("notes/" + uid); }
+  function privRef() { return state.db.collection("data/users/" + state.myId).doc("journal"); }
+  function cloneShared(uid) {
+    const d = state.sharedDocs[uid] || {};
+    return { entries: Array.isArray(d.entries) ? d.entries.slice() : [], read: Array.isArray(d.read) ? d.read.slice() : [] };
+  }
+
+  function showError(e) {
+    const code = e && e.code;
+    let msg = "No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.";
+    if (code === "invalid_argument") { msg = "No tienes permiso para escribir aquí. Pídele al organizador acceso de “Colaborador”."; }
+    if (code === "quota_exceeded") msg = "El espacio de notas está lleno. Avísale al organizador.";
+    banner(msg);
+  }
+  function banner(msg) { const b = $("banner"); b.textContent = msg; b.hidden = !msg; }
+
+  $("postBtn").addEventListener("click", async () => {
+    const ta = $("noteText");
+    const text = ta.value.trim();
+    if (!text) { ta.focus(); return; }
+    if (!state.db || !state.myId || !state.loaded) return;
+    if (state.vis === "me" && !state.privLoaded) return;
+    const entry = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), day: state.sel, kind: state.kind, text: text.slice(0, 2000), at: Date.now() };
+    const btn = $("postBtn"); btn.disabled = true;
+    try {
+      if (state.vis === "group") {
+        await enqueue("shared", () => { const body = cloneShared(state.myId); body.entries.push(entry); return sharedRef(state.myId).set(body); });
+        state.tab = "group";
+      } else {
+        await enqueue("priv", () => { const list = state.privateEntries.slice(); list.push(entry); return privRef().set({ entries: list }); });
+        state.tab = "mine";
+      }
+      ta.value = ""; banner("");
+      renderFeed();
+    } catch (e) { showError(e); }
+    finally { btn.disabled = false; }
+  });
+
+  async function removeEntry(e, where, uid) {
+    try {
+      if (where === "private") {
+        await enqueue("priv", () => privRef().set({ entries: state.privateEntries.filter((x) => x.id !== e.id) }));
+      } else {
+        await enqueue(uid === state.myId ? "shared" : "shared:" + uid, () => { const body = cloneShared(uid); body.entries = body.entries.filter((x) => x.id !== e.id); return sharedRef(uid).set(body); });
+      }
+    } catch (err) { showError(err); }
+  }
+
+  $("pDone").addEventListener("click", async () => {
+    if (!state.db || !state.myId) return;
+    const d = state.sel;
+    try {
+      await enqueue("shared", () => {
+        const body = cloneShared(state.myId);
+        body.read = body.read.includes(d) ? body.read.filter((x) => x !== d) : body.read.concat(d).sort((a, b) => a - b);
+        return sharedRef(state.myId).set(body);
+      });
+    } catch (e) { showError(e); }
+  });
+
+  function setReadOnly(msg) {
+    state.canWrite = false;
+    $("noteText").disabled = true; $("postBtn").disabled = true;
+    $("composeHint").textContent = msg;
+  }
+
+  // ---------- Boot ----------
+  renderKinds(); setVis("group"); renderStats(); renderGrid(); renderPanel();
+
+  (async function boot() {
+    const claude = window.claude;
+    if (!claude || !claude.use) { setReadOnly("Abre esta página en claude.ai para escribir y ver las notas del grupo."); return; }
+    const [db, user] = await Promise.all([claude.use("db"), claude.use("user")]);
+    state.db = db; state.user = user;
+    if (!db) { setReadOnly("Inicia sesión en claude.ai para escribir notas y ver las del grupo."); banner("Inicia sesión en claude.ai para escribir notas y ver lo que comparte el grupo."); renderPanel(); return; }
+    state.me = user ? await user.me() : null;
+    state.myId = user ? await user.id() : null;
+    if (!state.myId) setReadOnly("No pudimos identificarte. Inicia sesión en claude.ai para escribir notas.");
+    const can = user ? await user.can("data.write") : null;
+    if (can === false) setReadOnly("Puedes leer las notas del grupo. Para escribir, pídele al organizador acceso de “Colaborador”.");
+
+    const timer = setTimeout(() => { if (!state.loaded) banner("Las notas están tardando en cargar. Revisa tu conexión; se actualizarán solas."); }, 10000);
+    db.collection("notes").onSnapshot((snap) => {
+      const next = {};
+      snap.docs.forEach((doc) => { if (doc.exists) { const data = doc.data() || {}; next[doc.id] = { entries: Array.isArray(data.entries) ? data.entries : [], read: Array.isArray(data.read) ? data.read : [] }; } });
+      state.sharedDocs = next;
+      if (!snap.metadata.fromCache) { clearTimeout(timer); if (!state.loaded) banner(""); }
+      state.loaded = true;
+      renderStats(); renderGrid(); renderPanel(); renderPeople();
+    }, (err) => { clearTimeout(timer); state.loaded = true; banner(err && err.code === "revoked" ? "Ya no tienes acceso a las notas de este estudio." : "No se pudieron cargar las notas del grupo. Recarga la página más tarde."); renderPanel(); });
+
+    if (state.myId) {
+      privRef().onSnapshot((snap) => {
+        const data = snap.exists ? (snap.data() || {}) : {};
+        state.privateEntries = Array.isArray(data.entries) ? data.entries : [];
+        state.privLoaded = true;
+        renderFeed();
+      }, () => {});
+    }
+  })();
+})();
+</script>
